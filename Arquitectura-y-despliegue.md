@@ -17,6 +17,7 @@ La arquitectura Monolito en capas basado en ABP Application (Layered) es un enfo
 
 - Riesgo principal: acoplamiento interno si no se respetan las responsabilidades de cada capa: El principal punto de cuidado es que, al estar todo en el mismo proyecto, es fácil caer en dependencias cruzadas indebidas si nos descuidamos y violamos los límites entre capas.
 
+Diagrama de despliegue:
 ```mermaid
 graph LR
     subgraph ClienteNode ["Dispositivo / Navegador del Usuario"]
