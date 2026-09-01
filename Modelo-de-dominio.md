@@ -5,7 +5,8 @@ Acciones del sistema:
 - Consultar alerta de vencimiento
 - Configurar perfil del usuario
 
-Diagrama de clases: 
+Diagrama de clases:
+ 
 classDiagram
     direction TB
 
