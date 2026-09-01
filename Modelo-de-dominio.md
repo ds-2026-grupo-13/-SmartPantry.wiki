@@ -73,7 +73,6 @@ classDiagram
     class UserProfileAppService {
         <<ApplicationService>>
     }
-
     class IPantryRepository {
         <<Repository>>
     }
@@ -83,7 +82,6 @@ classDiagram
     class IUserProfileRepository {
         <<Repository>>
     }
-
 
 Reglas de negocio: 
 -  Un producto interno se identifica de manera única por su código de barras externo cuando dicho 
