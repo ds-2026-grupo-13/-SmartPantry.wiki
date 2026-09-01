@@ -17,6 +17,38 @@ La arquitectura Monolito en capas basado en ABP Application (Layered) es un enfo
 
 - Riesgo principal: acoplamiento interno si no se respetan las responsabilidades de cada capa: El principal punto de cuidado es que, al estar todo en el mismo proyecto, es fácil caer en dependencias cruzadas indebidas si nos descuidamos y violamos los límites entre capas.
 
+
+Diagrama de componentes:
+```mermaid
+graph TD
+    subgraph Frontend ["Frontend (Presentación)"]
+        Angular["Angular SPA"]
+    end
+
+    subgraph BackendMonolith ["Backend Monolito (ASP.NET Core / ABP)"]
+        HttpApi["HttpApi / Host"]
+        Application["Application Layer"]
+        Domain["Domain Layer"]
+        EFCore["EntityFrameworkCore Layer"]
+    end
+
+    subgraph Persistencia ["Almacenamiento"]
+        DB[(Base de Datos SQL Server)]
+    end
+
+    subgraph Externo ["Servicios Externos"]
+        OFF["Open Food Facts API v3"]
+    end
+
+    Angular -->|Llamadas HTTP REST| HttpApi
+    HttpApi --> Application
+    Application --> Domain
+    Application --> EFCore
+    EFCore --> Domain
+    EFCore -->|ADO.NET / SQL| DB
+    EFCore -->|HTTP Client / Integración| OFF
+```
+
 Diagrama de despliegue:
 ```mermaid
 graph LR
