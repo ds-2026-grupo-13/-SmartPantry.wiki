@@ -9,9 +9,6 @@ Acciones del sistema:
 classDiagram
     direction TB
 
-    %% -------------------------------------------------
-    %% Aggregate: Pantry
-    %% -------------------------------------------------
     class Pantry {
         <<AggregateRoot>>
         +Guid Id
@@ -31,9 +28,6 @@ classDiagram
         +string Unit
     }
 
-    %% -------------------------------------------------
-    %% Aggregate: Product Catalog
-    %% -------------------------------------------------
     class Product {
         <<AggregateRoot>>
         +Guid Id
@@ -51,9 +45,6 @@ classDiagram
         +bool IsAllergen
     }
 
-    %% -------------------------------------------------
-    %% Aggregate: UserProfile
-    %% -------------------------------------------------
     class UserProfile {
         <<AggregateRoot>>
         +Guid Id
@@ -68,17 +59,11 @@ classDiagram
         +string PreferenceType
     }
 
-    %% -------------------------------------------------
-    %% Relaciones
-    %% -------------------------------------------------
     Pantry "1" *-- "0..*" PantryItem : contiene
     PantryItem "1" *-- "1" Quantity : mide
     Product "1" *-- "0..*" ProductIngredient : posee
     UserProfile "1" *-- "0..*" FoodPreference : configura
 
-    %% -------------------------------------------------
-    %% Servicios de Aplicación y Repositorios
-    %% -------------------------------------------------
     class PantryAppService {
         <<ApplicationService>>
     }
@@ -98,6 +83,7 @@ classDiagram
     class IUserProfileRepository {
         <<Repository>>
     }
+
 
 Reglas de negocio: 
 -  Un producto interno se identifica de manera única por su código de barras externo cuando dicho 
