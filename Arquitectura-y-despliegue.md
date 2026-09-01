@@ -16,4 +16,27 @@ La arquitectura Monolito en capas basado en ABP Application (Layered) es un enfo
 - Ventaja principal: menor complejidad para desarrollar, probar y desplegar durante la cursada:El mayor beneficio es la simplicidad operativa: es mucho más rápido y directo programar, correr pruebas y hacer despliegues continuos sin lidiar con la sobrecarga de múltiples entornos o servicios distribuidos.
 
 - Riesgo principal: acoplamiento interno si no se respetan las responsabilidades de cada capa: El principal punto de cuidado es que, al estar todo en el mismo proyecto, es fácil caer en dependencias cruzadas indebidas si nos descuidamos y violamos los límites entre capas.
+
+```mermaid
+graph LR
+    subgraph ClienteNode ["Dispositivo / Navegador del Usuario"]
+        Browser["Navegador Web\n(Angular App)"]
+    end
+
+    subgraph AppServerNode ["Servidor de Aplicación"]
+        AppServer["ASP.NET Core & ABP Host\n(Monolito en capas)"]
+    end
+
+    subgraph DBServerNode ["Servidor de Base de Datos"]
+        DBServer["Motor SQL Server"]
+    end
+
+    subgraph ExternalNode ["Infraestructura Externa"]
+        OFFServer["Open Food Facts API"]
+    end
+
+    Browser -- "HTTPS" --> AppServer
+    AppServer -- "TCP / SQL Connection" --> DBServer
+    AppServer -- "HTTPS (REST)" --> OFFServer
+
    
