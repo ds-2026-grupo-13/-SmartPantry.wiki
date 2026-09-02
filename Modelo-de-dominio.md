@@ -97,3 +97,4 @@ classDiagram
         <<Repository>>
     }
 
+No se identificó un Domain Service necesario en este modelo inicial
