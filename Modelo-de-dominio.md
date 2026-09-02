@@ -18,6 +18,9 @@ historial o eliminarse explícitamente, según la decisión documentada del equi
 * Cada ítem de despensa pertenece a un único usuario. Ningún usuario estándar puede leer o
 modificar ítems, alertas o notas de otro usuario
 
+
+No se identificó un Domain Service necesario en este modelo inicial
+
 ```mermaid
 classDiagram
     direction TB
@@ -97,4 +100,4 @@ classDiagram
         <<Repository>>
     }
 
-No se identificó un Domain Service necesario en este modelo inicial
+
