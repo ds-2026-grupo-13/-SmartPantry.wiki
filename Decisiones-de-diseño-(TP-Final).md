@@ -1,0 +1,22 @@
+# Decisiones de Diseño e Interpretaciones — SmartPantry (Grupo 13)
+
+Este documento registra las decisiones técnicas y funcionales adoptadas por el equipo durante el desarrollo e integración del Trabajo Práctico Final.
+
+## 1. Catálogo externo y persistencia sin duplicados (`RF-05` a `RF-09`, `RN-04`)
+- **Desacoplamiento:** `ExternalProductAppService` depende únicamente de `IExternalProductCatalogClient`. `OpenFoodFactsProductCatalogClient` recibe su `HttpClient` desde `IHttpClientFactory` con timeout de 10 s y `User-Agent` identificable.
+- **Dos servicios de Open Food Facts:** se consume **Product Opener API v3** (`GET`) para consulta por código de barras y **Search-a-licious** (`POST https://search.openfoodfacts.org/search`) para búsqueda paginada por texto libre, traduciendo respuestas a DTOs propios y conservando en `null` o lista vacía cualquier dato no provisto (`RF-09`).
+- **Unicidad por código de barras (`RN-04`):** `ProductAppService.CreateAsync` reutiliza el `Product` existente si el `Barcode` ya está registrado (completando únicamente metadatos faltantes sin sobrescribir los existentes) y la tabla `AppProducts` refuerza la invariante con el índice único `IX_AppProducts_Barcode`.
+
+## 2. Privacidad, aislamiento por propietario y estados de despensa (`RF-10`, `RF-11`, `RF-14`, `RN-03`, `RN-06`)
+- **Propiedad basada en sesión (`ICurrentUser`):** ningún DTO ni servicio recibe `UserId` desde el cliente. El propietario se toma siempre de `CurrentUser.GetId()`.
+- **Respuesta `404 Not Found` ante recursos ajenos (`RN-03`):** si un usuario intenta consultar, modificar, editar notas, marcar como consumido o eliminar un `PantryItem` de otro propietario, el backend lanza `EntityNotFoundException` (`HTTP 404`) para no revelar la existencia de identificadores ajenos.
+- **Historial de ítems consumidos (`RN-06`):** marcar un ítem como `Consumed` no lo borra automáticamente; se conserva como historial filtrable en *Mi despensa* y puede eliminarse explícitamente con confirmación previa.
+
+## 3. Preferencias alimentarias, advertencias y vencimientos (`RF-03`, `RF-12`, `RF-13`, `RF-15`, `RN-02`)
+- **Regla reutilizable y estado *No verificable* (`RN-02`):** `AllergenCompatibilityEvaluator` normaliza tildes/minúsculas, limpia prefijos de taxonomía (`en:milk` → `milk`) y contempla equivalencias ES/EN (`leche`/`milk`, `maní`/`peanut`, `gluten`/`wheat`). Si el producto no informa ni ingredientes ni alérgenos, devuelve explícitamente `CompatibilityStatus.Unverifiable` (*No verificable*) y nunca ausencia de riesgo. Se aplica tanto al abrir el detalle en `/product-search` como al agregar un producto en `/pantry`.
+- **Umbral de vencimiento (`RF-13` / `RF-15`):** el equipo fijó documentadamente el umbral de `ExpirationWarningConsts.DefaultThresholdDays = 3` días en fechas normalizadas a `UTC` (`00:00:00Z`), compartido entre `PantryAppService` y el worker periódico idempotente `ExpirationWarningWorker` / `ExpirationWarningManager` (que opera sin sesión HTTP y actualiza/reactiva/desactiva advertencias sin duplicarlas).
+
+## 4. Perfil, administración, observabilidad y aviso ético (`RF-02`, `RF-04`, `HU-05`, `RN-01`, `RN-05`)
+- **Reutilización de capacidades de ABP (`RF-02` / `RF-04`):** se reutilizan los módulos nativos `@abp/ng.identity` (`/identity/users` y `/identity/roles`) para administración de usuarios/roles y `@abp/ng.account` (`/account/manage`, enlazado desde `/profile`) para edición de nombre visible, correo y contraseña. Para la **foto opcional** (`RF-02`) se extendió `IdentityUser` con `ProfilePhotoUrl` administrada desde `/profile`.
+- **Observabilidad sin datos sensibles (`HU-05` / `RN-05`):** `ExternalApiMetricRecorder` registra cada llamada (`Barcode` y `TextSearch`) en una unidad de trabajo independiente (`requiresNew: true`) guardando solo fecha UTC, tipo, duración en ms, resultado y código HTTP, sin tokens ni payloads completos. Su consulta está protegida en backend y frontend con el permiso `SmartPantry.Metrics` (rol `admin`).
+- **Aviso ético (`RN-01`):** el footer global y el banner en vistas de alertas informan de forma permanente que los datos provienen de Open Food Facts y que las advertencias son informativas y no constituyen diagnóstico ni consejo médico.
